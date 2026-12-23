@@ -324,6 +324,7 @@
   .ach-stat .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);}
   .ach-stat .v{font-family:var(--disp);font-weight:800;font-size:1.1rem;color:var(--ink);letter-spacing:-.01em;}
   .ach-note{font-family:var(--mono);font-size:.66rem;color:var(--ink-3);margin-top:.9rem;}
+  .ach-media-head{margin-top:1.15rem;margin-bottom:.55rem;}
   html[data-theme="dark"] .ach-award{color:var(--brass);}
   /* subassembly toggle */
   .subasm-toggle{margin-top:.95rem;width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--brass);color:#fff;border:1px solid var(--brass-d);padding:.62rem 1rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:.18s var(--ease);}
@@ -659,6 +660,8 @@ const ROBOTS=[
     event:"NTX Fall Qualifier #5a \u00B7 Dec 2026 \u00B7 Plano, TX",
     awards:["Inspire Award \u2014 Winner","Finalist Alliance Captain","1st in Qualifications (5\u20130\u20130)"],
     stats:[{k:"Total OPR \u00B7 world rank",v:"128.73 \u00B7 36th (99.45%)"},{k:"Auto OPR \u00B7 world rank",v:"40.96 \u00B7 20th (99.70%)"},{k:"Teleop OPR \u00B7 world rank",v:"87.77 \u00B7 89th (98.62%)"},{k:"Endgame OPR \u00B7 world rank",v:"7.02 \u00B7 74th (98.85%)"}],
+    gallery:[{img:"bozo-field.jpg",cap:"On the field \u2014 turret up, mid-match"},{img:"bozo-field1.jpg",cap:"Robot 14786 staged at Field 1"},{img:"bozo-interview.jpg",cap:"Presenting the robot in judging"}],
+    clips:[{src:"bozo-clip-1.mp4",poster:"bozo-clip-1-poster.jpg",cap:"Match play on the BioBuzz field"},{src:"bozo-clip-2.mp4",poster:"bozo-clip-2-poster.jpg",cap:"Robot 14786 lined up for a match"}],
     note:"FUN interview coming soon."
   },
   { title:"Offseason Decode Robot", category:"Full robot",
@@ -783,7 +786,9 @@ function achievementsBlock(r){
   var aw=(r.awards||[]).map(function(a){return '<span class="ach-award">'+a+'</span>';}).join('');
   var st=(r.stats||[]).map(function(s){return '<div class="ach-stat"><span class="k">'+s.k+'</span><span class="v">'+s.v+'</span></div>';}).join('');
   var note=r.note?'<p class="ach-note">'+r.note+'</p>':'';
-  return '<section class="sa-showcase reveal"><div class="sa-sc-head"><span class="eyebrow">Results</span><h3 class="sa-sc-title">'+r.title+'</h3></div>'+ev+(aw?'<div class="ach-awards">'+aw+'</div>':'')+(st?'<div class="ach-stats">'+st+'</div>':'')+note+'</section>';
+  var tiles=(r.gallery||[]).map(imgTile).join('')+(r.clips||[]).map(clipTile).join('');
+  var media=tiles?'<div class="sa-sc-head ach-media-head"><span class="eyebrow">Competition</span></div><div class="sa-tiles">'+tiles+'</div>':'';
+  return '<section class="sa-showcase reveal"><div class="sa-sc-head"><span class="eyebrow">Results</span><h3 class="sa-sc-title">'+r.title+'</h3></div>'+ev+(aw?'<div class="ach-awards">'+aw+'</div>':'')+(st?'<div class="ach-stats">'+st+'</div>':'')+media+note+'</section>';
 }
 function hasFeature(p){return (p.subs&&p.subs.length)||(p.awards&&p.awards.length);}
 function renderRobots(){
