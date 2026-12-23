@@ -281,6 +281,18 @@
   .sa-count{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;color:var(--ink-3);border:1px solid var(--rule);padding:.12rem .45rem;}
   .robots-rest{margin-top:.2rem;}
   @media (max-width:640px){ .robot-feature>.card .thumb{aspect-ratio:4/3;} }
+  /* dark render panels (keyed renders read cleanly on dark) */
+  .thumb.dark-thumb, .robot-feature>.card .thumb, .subcard-pic{background:radial-gradient(120% 120% at 50% 20%,#141a24,#0b0f16);}
+  .thumb.dark-thumb img.render{filter:drop-shadow(0 8px 20px rgba(0,0,0,.45));}
+  /* compact subassembly cards */
+  .subcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.9rem;margin-top:.9rem;}
+  .subcard{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--rule);background:var(--sheet);cursor:pointer;font:inherit;color:inherit;overflow:hidden;transition:transform .18s var(--ease),border-color .18s var(--ease),box-shadow .2s var(--ease);}
+  .subcard:hover{border-color:var(--brass);transform:translateY(-3px);box-shadow:0 10px 26px rgba(27,30,36,.14);}
+  .subcard-pic{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .subcard-pic img{width:100%;height:100%;object-fit:contain;padding:8%;}
+  .subcard-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .75rem;border-top:1px solid var(--rule);}
+  .subcard-name{font-family:var(--disp);font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);}
+  .subcard-go{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);white-space:nowrap;}
   /* subassembly toggle */
   .subasm-toggle{margin-top:.95rem;width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--brass);color:#fff;border:1px solid var(--brass-d);padding:.62rem 1rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:.18s var(--ease);}
   .subasm-toggle:hover{background:var(--brass-d);}
@@ -700,30 +712,38 @@ function cardHTML(p,idx,pfx){
   var typ=TYPEMAP[p.type]||TYPEMAP[p.category]||'Design';
   var meta='<div class="card-meta"><div class="cm"><span class="cmk">Type</span><span class="cmv">'+typ+'</span></div><div class="cm"><span class="cmk">Tool</span><span class="cmv">Onshape</span></div><div class="cm"><span class="cmk">Access</span><span class="cmv">'+(has?'Public doc':'Coming soon')+'</span></div></div>';
   var foot='<div class="card-foot">'+(p.tags||[]).map(function(t){return '<span class="tag">'+t+'</span>';}).join('')+'<span class="card-link">'+(has?'OPEN \u2197':'ADD LINK')+'</span></div>';
-  var inner='<div class="thumb">'+(hasMedia?'':tile)+cardMedia(p)+badge+clipcap+'<span class="wm">\u00A9 Dhruv Patel</span></div>'
+  var darkcls=(p.img||p.video||(p.clip&&p.clip.src))?' dark-thumb':'';
+  var inner='<div class="thumb'+darkcls+'">'+(hasMedia?'':tile)+cardMedia(p)+badge+clipcap+'<span class="wm">\u00A9 Dhruv Patel</span></div>'
     +'<div class="card-body"><span class="cat"><span class="pn">'+pfx+'-'+String(idx+1).padStart(2,"0")+'</span> '+klass+'</span>'
     +'<h3>'+p.title+'</h3><p>'+p.desc+'</p>'+meta+foot+'</div>';
   return '<article class="card reveal'+(p.featured?' featured':'')+(has?'':' pending')+'"'+(has?(' data-href="'+docUrl(p)+'" role="link" tabindex="0"'):'')+'>'+inner+'</article>';
 }
 
-function subBlock(s){
-  var has=!!s.did;
-  var open=has?'<a class="btn btn-ghost sa-open" href="'+docUrl(s)+'" target="_blank" rel="noopener">Open in Onshape \u2197</a>':'';
-  var hero=s.img?'<img class="sa-hero" src="'+s.img+'" alt="'+esc(s.title)+'" loading="lazy" data-full="'+s.img+'"/>':'';
-  var gal=(s.gallery&&s.gallery.length)?'<div class="sa-grid">'+s.gallery.map(function(g){return '<figure class="sa-shot"><img src="'+g.img+'" alt="'+esc(g.cap)+'" loading="lazy" data-full="'+g.img+'"/><figcaption>'+g.cap+'</figcaption></figure>';}).join('')+'</div>':'';
-  var clips=(s.clips&&s.clips.length)?'<div class="sa-clips">'+s.clips.map(function(c){return '<figure class="sa-clip"><video src="'+c.src+'" poster="'+(c.poster||'')+'" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>'+c.cap+'</figcaption></figure>';}).join('')+'</div>':'';
-  return '<section class="sa-block"><div class="sa-bhead"><h4>'+s.title+'</h4>'+open+'</div><p class="sa-desc">'+(s.desc||'')+'</p>'+hero+gal+clips+'</section>';
+/* compact subassembly card: name + overall picture; opens detail modal */
+function subCardPic(s){
+  if(s.img) return '<img src="'+s.img+'" alt="'+esc(s.title)+'" loading="lazy"/>';
+  if(s.did) return '<img src="'+thumbUrl(s)+'" alt="'+esc(s.title)+'" loading="lazy" onerror="this.remove()"/>';
+  return '';
+}
+function subCard(ri,si,s){
+  return '<button class="subcard" type="button" data-ri="'+ri+'" data-si="'+si+'">'
+    +'<div class="subcard-pic dark-thumb">'+subCardPic(s)+'</div>'
+    +'<div class="subcard-foot"><span class="subcard-name">'+s.title+'</span><span class="subcard-go">View \u2192</span></div>'
+    +'</button>';
 }
 
 function renderRobots(){
+  var out=[];
+  ROBOTS.forEach(function(p,i){ p.__i=i; });
   var feats=ROBOTS.filter(function(r){return r.subs&&r.subs.length;});
   var simple=ROBOTS.filter(function(r){return !(r.subs&&r.subs.length);});
-  var html=feats.map(function(p,i){
-    return '<div class="robot-feature reveal">'+cardHTML(p,i,'R')
+  var html=feats.map(function(p){
+    var subs='<div class="subcards">'+p.subs.map(function(s,si){return subCard(p.__i,si,s);}).join('')+'</div>';
+    return '<div class="robot-feature reveal">'+cardHTML(p,p.__i,'R')
       +'<div class="subasm-wrap"><div class="subasm-head"><span class="eyebrow">Subassemblies</span><span class="sa-count">'+p.subs.length+'</span></div>'
-      +p.subs.map(subBlock).join('')+'</div></div>';
+      +subs+'</div></div>';
   }).join('');
-  html+='<div class="gallery robots-rest">'+simple.map(function(p,i){return cardHTML(p,i+feats.length,'R');}).join('')+'</div>';
+  html+='<div class="gallery robots-rest">'+simple.map(function(p){return cardHTML(p,p.__i,'R');}).join('')+'</div>';
   GRID_ROBOTS.innerHTML=html; observeReveal();
 }
 
@@ -739,18 +759,44 @@ function renderComponents(){
   observeReveal();
 }
 
-/* open onshape on card click (both grids) */
-function gridClick(e){ var c=e.target.closest('.card[data-href]'); if(c)window.open(c.dataset.href,'_blank','noopener'); }
-function gridKey(e){ if(e.key!=='Enter')return; var c=e.target.closest('.card[data-href]'); if(c)window.open(c.dataset.href,'_blank','noopener'); }
-[GRID_ROBOTS,GRID_COMP].forEach(function(g){ g.addEventListener('click',gridClick); g.addEventListener('keydown',gridKey); });
+/* ---- subassembly detail modal ---- */
+var saModal=document.createElement('div'); saModal.className='sa-modal'; saModal.hidden=true;
+saModal.innerHTML='<div class="sa-backdrop"></div><div class="sa-dialog" role="dialog" aria-modal="true"><button class="sa-close" type="button" aria-label="Close">\u00D7</button><div class="sa-content"></div></div>';
+document.body.appendChild(saModal);
+var saContent=saModal.querySelector('.sa-content');
+function subBlock(s){
+  var has=!!s.did;
+  var open=has?'<a class="btn btn-ghost sa-open" href="'+docUrl(s)+'" target="_blank" rel="noopener">Open in Onshape \u2197</a>':'';
+  var hero=s.img?'<img class="sa-hero" src="'+s.img+'" alt="'+esc(s.title)+'" loading="lazy" data-full="'+s.img+'"/>':(s.did?'<img class="sa-hero" src="'+thumbUrl(s)+'" alt="'+esc(s.title)+'" loading="lazy" onerror="this.remove()"/>':'');
+  var gal=(s.gallery&&s.gallery.length)?'<div class="sa-grid">'+s.gallery.map(function(g){return '<figure class="sa-shot"><img src="'+g.img+'" alt="'+esc(g.cap)+'" loading="lazy" data-full="'+g.img+'"/><figcaption>'+g.cap+'</figcaption></figure>';}).join('')+'</div>':'';
+  var clips=(s.clips&&s.clips.length)?'<div class="sa-clips">'+s.clips.map(function(c){return '<figure class="sa-clip"><video src="'+c.src+'" poster="'+(c.poster||'')+'" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>'+c.cap+'</figcaption></figure>';}).join('')+'</div>':'';
+  return '<div class="sa-top"><span class="eyebrow">Subassembly</span><h3>'+s.title+'</h3>'+open+'</div><p class="sa-desc">'+(s.desc||'')+'</p>'+hero+gal+clips;
+}
+function openSub(ri,si){
+  var r=ROBOTS[ri]; if(!r||!r.subs||!r.subs[si])return;
+  saContent.innerHTML=subBlock(r.subs[si]);
+  saModal.hidden=false; document.body.style.overflow='hidden'; saModal.querySelector('.sa-close').focus();
+}
+function closeSub(){ saModal.hidden=true; document.body.style.overflow=''; saContent.innerHTML=''; }
+saModal.querySelector('.sa-close').addEventListener('click',closeSub);
+saModal.querySelector('.sa-backdrop').addEventListener('click',closeSub);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!saModal.hidden)closeSub();});
 
-/* image lightbox (click a subassembly render to enlarge) */
+/* image lightbox (click a render in the modal) */
 var lb=document.createElement('div'); lb.className='lightbox'; lb.hidden=true;
 lb.innerHTML='<img alt="Enlarged render"/>'; document.body.appendChild(lb);
 lb.addEventListener('click',function(){lb.hidden=true;});
-GRID_ROBOTS.addEventListener('click',function(e){var im=e.target.closest('.sa-shot img[data-full], img.sa-hero[data-full]'); if(im){e.stopPropagation(); lb.querySelector('img').src=im.dataset.full; lb.hidden=false;}});
+saContent.addEventListener('click',function(e){var im=e.target.closest('img[data-full]'); if(im){lb.querySelector('img').src=im.dataset.full; lb.hidden=false;}});
 
-/* interactive 3D tilt on cards (hover-capable, motion-safe) */
+/* clicks: subassembly card opens modal; robot/component card opens Onshape */
+function gridClick(e){
+  var sc=e.target.closest('.subcard'); if(sc){openSub(+sc.dataset.ri,+sc.dataset.si);return;}
+  var c=e.target.closest('.card[data-href]'); if(c)window.open(c.dataset.href,'_blank','noopener');
+}
+function gridKey(e){ if(e.key!=='Enter')return; if(e.target.closest('.subcard'))return; var c=e.target.closest('.card[data-href]'); if(c)window.open(c.dataset.href,'_blank','noopener'); }
+[GRID_ROBOTS,GRID_COMP].forEach(function(g){ g.addEventListener('click',gridClick); g.addEventListener('keydown',gridKey); });
+
+/* interactive 3D tilt on component cards (hover-capable, motion-safe) */
 (function(){
   if(!window.matchMedia||!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
