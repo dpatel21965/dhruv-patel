@@ -81,6 +81,11 @@
   .specbar > div:last-child{border-right:0;}
   .specbar dt{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;}
   .specbar dd{font-family:var(--disp);font-weight:700;font-size:1.5rem;margin:.15rem 0 0;}
+  .cert-badge{display:inline-flex;align-items:center;gap:.85rem;margin-top:1.8rem;padding:.55rem .95rem .55rem .6rem;border:1px solid var(--rule);border-radius:12px;background:var(--sheet2);}
+  .cert-badge img{display:block;height:54px;width:auto;}
+  .cert-txt{display:flex;flex-direction:column;gap:.2rem;}
+  .cert-k{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);}
+  .cert-v{font-family:var(--disp);font-weight:700;font-size:.98rem;line-height:1.12;}
   /* hero viewport (framed drawing) */
   .viewport{margin:0;}
   .vp-frame{position:relative;border:1px solid #283242;background:radial-gradient(120% 120% at 50% 20%,#141a24,#0b0f16);height:min(85vh,880px);display:flex;align-items:center;justify-content:center;overflow:hidden;}
@@ -451,6 +456,10 @@
         <div><dt>Hours &middot; Onshape</dt><dd>1500+</dd></div>
         <div><dt>Disciplines</dt><dd>FTC&middot;FRC&middot;RC</dd></div>
       </dl>
+      <div class="cert-badge">
+        <img src="onshape-cert.png" alt="Onshape Certified Professional badge" width="48" height="55" loading="lazy"/>
+        <div class="cert-txt"><span class="cert-k">Credential</span><span class="cert-v">Onshape Certified Professional</span></div>
+      </div>
     </div>
     <figure class="viewport">
       <div class="vp-frame">
